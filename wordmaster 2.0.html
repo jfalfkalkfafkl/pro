@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WordMaster — Изучение слов</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --ink: #12111a;
+            --paper: #f7f5f0;
+            --cream: #edeae2;
+            --violet: #5c3bfe;
+            --violet-dark: #3b1fd4;
+            --violet-light: #ede8ff;
+            --rose: #f03060;
+            --jade: #00b896;
+            --amber: #f0a000;
+            --muted: #7a7688;
+            --muted-light: #b0abbe;
+            --card-a: #16102e;
+            --card-b: #0a1e3a;
+            --glass: rgba(255,255,255,0.08);
+            --shadow-lg: 0 24px 60px rgba(0,0,0,0.18);
+            --radius: 20px;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--paper);
+            min-height: 100vh;
+            color: var(--ink);
+            overflow-x: hidden;
+        }
+
+        /* ── Background Orbs ── */
+        .bg-orbs {
+            position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .orb {
+            position: absolute; border-radius: 50%; filter: blur(80px); opacity: .35;
+            animation: orb-drift 18s ease-in-out infinite alternate;
+        }
+        .orb1 { width: 520px; height: 520px; background: #5c3bfe; top: -180px; left: -120px; animation-duration: 20s; }
+        .orb2 { width: 400px; height: 400px; background: #ff3e6c; bottom: -140px; right: -100px; animation-duration: 15s; animation-delay: -6s; }
+        .orb3 { width: 300px; height: 300px; background: #00c9a7; top: 40%; left: 60%; animation-duration: 22s; animation-delay: -10s; }
+
+        @keyframes orb-drift {
+            from { transform: translate(0,0) scale(1); }
+            to   { transform: translate(40px,30px) scale(1.08); }
+        }
+
+        .wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+        /* ── Header ── */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 28px 0 24px;
+        }
+        .logo {
+            display: flex; align-items: center; gap: 12px;
+        }
+        .logo-icon {
+            width: 46px; height: 46px; background: var(--violet);
+            border-radius: 14px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; color: #fff;
+            box-shadow: 0 6px 20px rgba(92,59,254,.45);
+        }
+        .logo h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.9rem; font-weight: 800;
+            background: linear-gradient(105deg, var(--violet) 0%, var(--rose) 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            letter-spacing: -.01em;
+        }
+        .nav { display: flex; gap: 10px; align-items: center; }
+        .nav-btn {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            padding: 10px 20px; border: 2px solid transparent;
+            border-radius: 50px; font-weight: 600; font-size: .9rem;
+            cursor: pointer; transition: all .25s; display: flex; align-items: center; gap: 7px;
+            background: white; color: var(--muted);
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+            letter-spacing: .01em;
+        }
+        .nav-btn:hover { color: var(--violet); border-color: var(--violet); transform: translateY(-2px); }
+        .nav-btn.active { background: var(--violet); color: white; border-color: var(--violet); box-shadow: 0 6px 20px rgba(92,59,254,.35); }
+
+        .lang-bar {
+            background: white; border-radius: 16px; padding: 16px 24px;
+            display: flex; align-items: center; gap: 16px; margin-bottom: 14px;
+            box-shadow: 0 4px 16px rgba(0,0,0,.07);
+            flex-wrap: wrap;
+        }
+        .lang-bar-label {
+            font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: .78rem;
+            color: var(--muted-light); text-transform: uppercase; letter-spacing: .1em;
+            white-space: nowrap;
+        }
+        .lang-chips { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+        .lang-chip {
+            padding: 7px 15px; border-radius: 50px; border: 1.5px solid #e2ddd6;
+            background: var(--cream); cursor: pointer;
+            font-size: .85rem; font-weight: 600; transition: all .2s; color: var(--ink);
+            display: flex; align-items: center; gap: 6px;
+            letter-spacing: .01em;
+        }
+        .lang-chip:hover { border-color: var(--violet); color: var(--violet); background: var(--violet-light); }
+        .lang-chip.active {
+            background: var(--violet); color: white; border-color: var(--violet);
+            box-shadow: 0 4px 14px rgba(92,59,254,.3);
+        }
+        .lang-chip .flag { font-size: 1rem; }
+
+        /* Translation language row */
+        .trans-bar {
+            background: white; border-radius: 16px; padding: 14px 24px;
+            display: flex; align-items: center; gap: 16px; margin-bottom: 28px;
+            box-shadow: 0 4px 16px rgba(0,0,0,.07); flex-wrap: wrap;
+        }
+        .trans-chips { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+        .trans-chip {
+            padding: 6px 14px; border-radius: 50px; border: 1.5px solid #e2ddd6;
+            background: var(--cream); cursor: pointer;
+            font-size: .82rem; font-weight: 600; transition: all .2s; color: var(--ink);
+            display: flex; align-items: center; gap: 5px;
+        }
+        .trans-chip:hover { border-color: var(--jade); color: var(--jade); background: #e6faf7; }
+        .trans-chip.active {
+            background: var(--jade); color: white; border-color: var(--jade);
+            box-shadow: 0 4px 14px rgba(0,184,150,.3);
+        }
+
+        /* ── Layout ── */
+        .grid { display: grid; grid-template-columns: 1fr 340px; gap: 28px; }
+        .section { display: none; animation: fadeUp .4s ease both; }
+        .section.active { display: block; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Study image ── */
+        .study-img-wrap {
+            border-radius: 18px; overflow: hidden; height: 190px; margin-bottom: 24px;
+            position: relative; box-shadow: var(--shadow-lg);
+        }
+        .study-img-wrap img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform .6s ease;
+        }
+        .study-img-wrap:hover img { transform: scale(1.04); }
+        .study-img-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(13,13,20,.5) 0%, transparent 60%);
+        }
+        .study-img-badge {
+            position: absolute; bottom: 14px; left: 18px;
+            background: rgba(255,255,255,.15); backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,.25);
+            color: white; padding: 7px 16px; border-radius: 50px;
+            font-size: .8rem; font-weight: 700; letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        /* ── Flashcard ── */
+        .card-scene { perspective: 1200px; height: 400px; margin-bottom: 28px; }
+        .card {
+            width: 100%; height: 100%; position: relative;
+            transform-style: preserve-3d;
+            transition: transform .75s cubic-bezier(.175,.885,.32,1.275);
+            cursor: pointer; border-radius: var(--radius);
+        }
+        .card.flipped { transform: rotateY(180deg); }
+
+        .card-face {
+            position: absolute; inset: 0; backface-visibility: hidden;
+            border-radius: var(--radius); display: flex; flex-direction: column;
+            align-items: center; justify-content: center; padding: 40px;
+            overflow: hidden;
+        }
+        .card-front { background: linear-gradient(135deg, #1a1030 0%, #0d2240 100%); }
+        .card-back  { background: linear-gradient(135deg, #0d2240 0%, #00281a 100%); transform: rotateY(180deg); }
+
+        /* animated card shine */
+        .card-face::before {
+            content: ''; position: absolute; inset: 0; border-radius: var(--radius);
+            background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,.06) 50%, transparent 70%);
+            background-size: 200% 100%;
+            animation: card-shine 4s linear infinite;
+        }
+        @keyframes card-shine {
+            0%   { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .card-word {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.6rem; font-weight: 800;
+            color: #ffffff; text-align: center; margin-bottom: 8px;
+            letter-spacing: -.02em; line-height: 1.1;
+            text-shadow: 0 2px 20px rgba(0,0,0,.3);
+            animation: word-pop .4s cubic-bezier(.175,.885,.32,1.275);
+        }
+        @keyframes word-pop {
+            from { transform: scale(.8); opacity: 0; }
+            to   { transform: scale(1); opacity: 1; }
+        }
+        .card-phonetic {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.05rem; color: rgba(255,255,255,.6); margin-bottom: 14px;
+            font-style: italic; letter-spacing: .02em;
+        }
+        .card-example {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.05rem; color: rgba(255,255,255,.82);
+            text-align: center; max-width: 85%; line-height: 1.7;
+            font-style: italic; margin-top: 14px;
+            padding: 12px 16px; border-radius: 10px;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.1);
+        }
+        .card-hint {
+            position: absolute; bottom: 18px;
+            color: rgba(255,255,255,.35); font-size: .8rem;
+            display: flex; align-items: center; gap: 6px;
+            font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: .03em;
+        }
+
+        /* ── Audio buttons on card ── */
+        .card-audio {
+            display: flex; gap: 10px; margin-top: 20px;
+        }
+        .card-audio-btn {
+            width: 46px; height: 46px; border-radius: 50%;
+            background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+            color: white; font-size: 1rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all .2s; position: relative; z-index: 2;
+        }
+        .card-audio-btn:hover { background: rgba(255,255,255,.25); transform: scale(1.12); }
+        .card-audio-btn.speaking {
+            background: var(--violet); border-color: var(--violet);
+            animation: pulse-ring .8s ease infinite;
+        }
+        @keyframes pulse-ring {
+            0%   { box-shadow: 0 0 0 0 rgba(92,59,254,.5); }
+            70%  { box-shadow: 0 0 0 12px rgba(92,59,254,0); }
+            100% { box-shadow: 0 0 0 0 rgba(92,59,254,0); }
+        }
+        .card-audio-label {
+            font-size: .72rem; color: rgba(255,255,255,.6); text-align: center; margin-top: 5px;
+            font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+        }
+        .audio-group { display: flex; flex-direction: column; align-items: center; }
+
+        /* Translation label on back */
+        .card-lang-tag {
+            background: rgba(0,184,150,.2); border: 1px solid rgba(0,184,150,.45);
+            color: #00e6b8; padding: 5px 14px; border-radius: 50px;
+            font-size: .75rem; font-weight: 700; margin-bottom: 16px;
+            text-transform: uppercase; letter-spacing: .12em;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .card-translation {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem; font-weight: 700;
+            color: white; text-align: center; margin-bottom: 10px;
+            letter-spacing: -.01em; line-height: 1.2;
+            text-shadow: 0 2px 20px rgba(0,0,0,.3);
+        }
+
+        /* ── Controls ── */
+        .card-controls { display: flex; justify-content: center; gap: 14px; margin-top: 4px; }
+        .btn {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            padding: 13px 26px; border: none; border-radius: 50px;
+            font-weight: 700; font-size: .9rem; cursor: pointer;
+            transition: all .25s; display: flex; align-items: center; gap: 8px;
+            letter-spacing: .02em;
+        }
+        .btn-primary { background: var(--violet); color: white; box-shadow: 0 6px 20px rgba(92,59,254,.35); }
+        .btn-primary:hover { background: var(--violet-dark); transform: translateY(-2px); box-shadow: 0 10px 28px rgba(92,59,254,.45); }
+        .btn-outline { background: white; color: var(--ink); border: 2px solid #e0dbd4; }
+        .btn-outline:hover { border-color: var(--violet); color: var(--violet); transform: translateY(-2px); }
+        .btn-rose { background: var(--rose); color: white; box-shadow: 0 6px 20px rgba(255,62,108,.3); }
+        .btn-rose:hover { background: #e02558; transform: translateY(-2px); }
+        .btn-jade { background: var(--jade); color: white; box-shadow: 0 6px 20px rgba(0,201,167,.3); }
+        .btn-jade:hover { background: #00a88c; transform: translateY(-2px); }
+
+        /* ── Progress ── */
+        .progress-box {
+            background: white; border-radius: 16px; padding: 20px 24px;
+            margin-top: 24px; box-shadow: 0 4px 16px rgba(0,0,0,.06);
+        }
+        .progress-info { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: .875rem; color: var(--muted); font-weight: 600; letter-spacing: .01em; }
+        .progress-track { height: 10px; background: var(--cream); border-radius: 10px; overflow: hidden; }
+        .progress-fill {
+            height: 100%; border-radius: 10px;
+            background: linear-gradient(90deg, var(--jade), var(--violet));
+            transition: width .6s cubic-bezier(.25,.46,.45,.94);
+        }
+
+        /* ── Sidebar ── */
+        .sidebar { display: flex; flex-direction: column; gap: 24px; }
+        .panel {
+            background: white; border-radius: 20px; padding: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,.07);
+        }
+        .panel-title {
+            font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.15rem;
+            margin-bottom: 18px; display: flex; align-items: center; gap: 8px; color: var(--ink);
+            letter-spacing: -.01em;
+        }
+        .panel-title i { color: var(--violet); }
+
+        /* Deck items */
+        .deck-item {
+            padding: 14px 16px; border-radius: 12px; cursor: pointer;
+            border-left: 3px solid transparent; background: var(--cream);
+            margin-bottom: 10px; transition: all .2s;
+        }
+        .deck-item:last-child { margin-bottom: 0; }
+        .deck-item:hover { background: #ece8ff; border-left-color: var(--violet); transform: translateX(4px); }
+        .deck-item.active { background: #ece8ff; border-left-color: var(--violet); }
+        .deck-item-name { font-weight: 700; font-size: .9rem; margin-bottom: 4px; color: var(--ink); line-height: 1.4; }
+        .deck-item-meta { font-size: .78rem; color: var(--muted); letter-spacing: .01em; }
+
+        /* Achievements */
+        .achv { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+        .achv:last-child { margin-bottom: 0; }
+        .achv-icon {
+            width: 46px; height: 46px; border-radius: 14px;
+            background: linear-gradient(135deg, #fffbe6, #fff3cd);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; flex-shrink: 0;
+        }
+        .achv-name { font-weight: 700; font-size: .9rem; color: var(--ink); letter-spacing: .01em; }
+        .achv-desc { font-size: .78rem; color: #7a7585; margin-top: 3px; line-height: 1.4; font-weight: 500; }
+
+        /* ── Stats section ── */
+        .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 28px; }
+        .stat-card {
+            background: white; border-radius: 16px; padding: 20px; text-align: center;
+            box-shadow: 0 4px 16px rgba(0,0,0,.06);
+        }
+        .stat-val { font-family: 'Playfair Display', serif; font-size: 2.6rem; font-weight: 800; color: var(--violet); margin: 8px 0; line-height: 1; letter-spacing: -.03em; }
+        .stat-lbl { font-size: .78rem; color: #7a7585; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; line-height: 1.4; }
+        .chart-area { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,.06); }
+        .chart { display: flex; align-items: flex-end; gap: 12px; height: 160px; padding: 0 4px; }
+        .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; }
+        .chart-bar-wrap { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+        .chart-bar {
+            width: 100%; border-radius: 8px 8px 0 0;
+            background: linear-gradient(to top, var(--violet), var(--jade));
+            min-height: 8px; transition: height .8s ease;
+        }
+        .chart-day { font-size: .75rem; color: #7a7585; font-weight: 600; letter-spacing: .03em; }
+        .chart-num { font-size: .75rem; font-weight: 700; color: var(--violet); }
+
+        /* ── Create deck ── */
+        .create-panel { background: white; border-radius: 20px; padding: 32px; box-shadow: 0 4px 16px rgba(0,0,0,.07); }
+        .create-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 800; margin-bottom: 28px; letter-spacing: -.02em; color: var(--ink); }
+        .form-row { margin-bottom: 22px; }
+        .form-row label { display: block; font-weight: 700; font-size: .78rem; margin-bottom: 8px; color: #7a7585; text-transform: uppercase; letter-spacing: .1em; }
+        .form-input {
+            width: 100%; padding: 13px 16px; border: 2px solid #e8e4df;
+            border-radius: 12px; font-size: .95rem; font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: border-color .2s; background: var(--paper);
+            color: var(--ink); font-weight: 500; line-height: 1.5;
+        }
+        .form-input:focus { border-color: var(--violet); outline: none; }
+        .word-pairs { border: 2px dashed #e0dbd4; border-radius: 14px; padding: 16px; max-height: 300px; overflow-y: auto; margin-bottom: 16px; }
+        .word-pair { display: grid; grid-template-columns: 1fr 1fr 36px; gap: 10px; margin-bottom: 12px; }
+        .word-pair:last-child { margin-bottom: 0; }
+        .rm-pair { background: #ff6b6b; color: white; border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: .9rem; transition: background .2s; }
+        .rm-pair:hover { background: #e05252; }
+
+        /* ── Notification ── */
+        #notif {
+            position: fixed; top: 24px; right: 24px; z-index: 9999;
+            background: white; border-radius: 14px; padding: 14px 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.15); display: flex; align-items: center; gap: 12px;
+            transform: translateX(120%); transition: transform .35s cubic-bezier(.175,.885,.32,1.275);
+            max-width: 320px; font-weight: 600; font-size: .9rem; color: var(--ink);
+        }
+        #notif.show { transform: translateX(0); }
+        #notif.success { border-left: 4px solid var(--jade); }
+        #notif.warning { border-left: 4px solid var(--amber); }
+        #notif .notif-icon { font-size: 1.2rem; }
+        #notif.success .notif-icon { color: var(--jade); }
+        #notif.warning .notif-icon { color: var(--amber); }
+
+        /* ── TTS status bar ── */
+        .tts-bar {
+            background: linear-gradient(135deg, #1a1030, #0d2240);
+            border-radius: 14px; padding: 14px 20px;
+            display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,.2);
+        }
+        .tts-bar-icon { font-size: 1.4rem; color: var(--jade); animation: none; }
+        .tts-bar-icon.active { animation: spin-scale .6s ease infinite alternate; }
+        @keyframes spin-scale { from { transform: scale(1); } to { transform: scale(1.2) rotate(15deg); } }
+        .tts-bar-text { color: rgba(255,255,255,.9); font-size: .875rem; flex: 1; font-weight: 500; letter-spacing: .01em; }
+        .tts-bar-lang { color: #00e0bb; font-weight: 700; }
+
+        /* ── Responsive ── */
+        @media (max-width: 960px) {
+            .grid { grid-template-columns: 1fr; }
+            .sidebar { order: -1; }
+        }
+        @media (max-width: 640px) {
+            .nav-btn span { display: none; }
+            .card-word { font-size: 2.4rem; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        /* deck info strip */
+        .deck-info-strip {
+            display: flex; justify-content: space-between; align-items: center;
+            background: white; border-radius: 14px; padding: 13px 20px;
+            margin-bottom: 18px; box-shadow: 0 3px 10px rgba(0,0,0,.06);
+            font-size: .875rem;
+        }
+        .deck-info-strip strong { font-family: 'Playfair Display', serif; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
+        .deck-counter { color: #7a7585; font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+
+        /* floating particles */
+        .particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        .particle {
+            position: absolute; border-radius: 50%;
+            background: var(--violet); opacity: .08;
+            animation: float-particle linear infinite;
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-orbs">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+</div>
+
+<div id="notif" class="success">
+    <i class="fas fa-check-circle notif-icon"></i>
+    <span id="notif-msg">Готово!</span>
+</div>
+
+<div class="wrap">
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-language"></i></div>
+            <h1>WordMaster</h1>
+        </div>
+        <nav class="nav">
+            <button class="nav-btn active" id="btnStudy"><i class="fas fa-book-open"></i> <span>Учить</span></button>
+            <button class="nav-btn" id="btnDeck"><i class="fas fa-layer-group"></i> <span>Колоды</span></button>
+            <button class="nav-btn" id="btnStats"><i class="fas fa-chart-line"></i> <span>Статистика</span></button>
+        </nav>
+    </header>
+
+    <!-- ══ LANGUAGE SELECTOR ══ -->
+    <div class="lang-bar">
+        <span class="lang-bar-label"><i class="fas fa-globe"></i> Язык карточек</span>
+        <div class="lang-chips" id="langChips"></div>
+    </div>
+    <div class="trans-bar">
+        <span class="lang-bar-label" style="color:var(--jade)"><i class="fas fa-exchange-alt"></i> Язык перевода</span>
+        <div class="trans-chips" id="transChips"></div>
+    </div>
+
+    <!-- TTS Status -->
+    <div class="tts-bar" id="ttsBar">
+        <i class="fas fa-waveform-lines tts-bar-icon" id="ttsIcon"></i>
+        <div class="tts-bar-text">
+            Аудио: <span class="tts-bar-lang" id="ttsLang1">—</span>
+            <span style="color:rgba(255,255,255,.45);font-weight:500"> → </span>
+            <span class="tts-bar-lang" id="ttsLang2">—</span>
+        </div>
+        <div style="font-size:.78rem;color:rgba(255,255,255,.45);font-weight:500">Нажмите 🔊 для озвучки</div>
+    </div>
+
+    <div class="grid">
+        <!-- ══ MAIN CONTENT ══ -->
+        <div>
+            <!-- ── STUDY SECTION ── -->
+            <div class="section active" id="secStudy">
+                <div class="study-img-wrap">
+                    <img src="https://avatars.mds.yandex.net/i?id=6025e65533c7b2204f2bd52a990408a79b8ea422-4314155-images-thumbs&n=13" alt="Изучение языков">
+                    <div class="study-img-overlay"></div>
+                    <div class="study-img-badge"><i class="fas fa-graduation-cap"></i> WordMaster Pro</div>
+                </div>
+
+                <div class="deck-info-strip">
+                    <strong id="deckTitle">Английский: Основные глаголы</strong>
+                    <span class="deck-counter" id="cardCounter">Карточка 1 из 8</span>
+                </div>
+
+                <div class="card-scene">
+                    <div class="card" id="flashcard">
+                        <!-- Front -->
+                        <div class="card-face card-front">
+                            <div class="card-word" id="wFront">Run</div>
+                            <div class="card-phonetic" id="wPhonetic">/rʌn/</div>
+                            <div class="card-example" id="wExample">I run every morning to stay fit.</div>
+                            <div class="card-audio">
+                                <div class="audio-group">
+                                    <button class="card-audio-btn" id="btnAudioWord" title="Произнести слово">
+                                        <i class="fas fa-volume-up"></i>
+                                    </button>
+                                    <div class="card-audio-label">Слово</div>
+                                </div>
+                                <div class="audio-group">
+                                    <button class="card-audio-btn" id="btnAudioExample" title="Произнести пример">
+                                        <i class="fas fa-headphones"></i>
+                                    </button>
+                                    <div class="card-audio-label">Пример</div>
+                                </div>
+                                <div class="audio-group">
+                                    <button class="card-audio-btn" id="btnAudioBoth" title="Слово + перевод">
+                                        <i class="fas fa-play-circle"></i>
+                                    </button>
+                                    <div class="card-audio-label">Оба</div>
+                                </div>
+                            </div>
+                            <div class="card-hint"><i class="fas fa-sync-alt"></i> Нажмите, чтобы перевернуть</div>
+                        </div>
+                        <!-- Back -->
+                        <div class="card-face card-back">
+                            <div class="card-lang-tag" id="backLangTag">🇷🇺 РУССКИЙ</div>
+                            <div class="card-translation" id="wBack">Бежать</div>
+                            <div class="card-example" id="wExampleBack">Я бегаю каждое утро, чтобы быть в форме.</div>
+                            <div class="card-audio">
+                                <div class="audio-group">
+                                    <button class="card-audio-btn" id="btnAudioTrans" title="Произнести перевод">
+                                        <i class="fas fa-volume-up"></i>
+                                    </button>
+                                    <div class="card-audio-label">Перевод</div>
+                                </div>
+                                <div class="audio-group">
+                                    <button class="card-audio-btn" id="btnAudioTransEx" title="Произнести пример перевода">
+                                        <i class="fas fa-headphones"></i>
+                                    </button>
+                                    <div class="card-audio-label">Пример</div>
+                                </div>
+                            </div>
+                            <div class="card-hint"><i class="fas fa-sync-alt"></i> Нажмите, чтобы перевернуть</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-controls">
+                    <button class="btn btn-outline" id="btnPrev"><i class="fas fa-arrow-left"></i> Назад</button>
+                    <button class="btn btn-jade" id="btnKnow"><i class="fas fa-check-circle"></i> Знаю</button>
+                    <button class="btn btn-primary" id="btnNext">Дальше <i class="fas fa-arrow-right"></i></button>
+                </div>
+
+                <div class="progress-box">
+                    <div class="progress-info">
+                        <span>Прогресс</span>
+                        <span id="progPct">0%</span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+                </div>
+            </div>
+
+            <!-- ── CREATE DECK SECTION ── -->
+            <div class="section" id="secDeck">
+                <div class="create-panel">
+                    <div class="create-title"><i class="fas fa-layer-group" style="color:var(--violet)"></i> Создать колоду</div>
+                    <form id="deckForm">
+                        <div class="form-row">
+                            <label>Название</label>
+                            <input class="form-input" id="deckName" placeholder="Например: Французские числа" required>
+                        </div>
+                        <div class="form-row">
+                            <label>Описание</label>
+                            <textarea class="form-input" id="deckDesc" rows="2" placeholder="Кратко о содержании колоды"></textarea>
+                        </div>
+                        <div class="form-row">
+                            <label>Язык карточек (для озвучки)</label>
+                            <select class="form-input" id="newDeckLang">
+                                <!-- filled by JS -->
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label>Пары слов</label>
+                            <div class="word-pairs" id="wordPairsWrap"></div>
+                            <button type="button" class="btn btn-outline" id="btnAddPair" style="margin-top:10px">
+                                <i class="fas fa-plus"></i> Добавить пару
+                            </button>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px">
+                            <i class="fas fa-save"></i> Сохранить колоду
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ── STATS SECTION ── -->
+            <div class="section" id="secStats">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-lbl">Изучено слов</div>
+                        <div class="stat-val" id="sLearned">0</div>
+                        <div class="stat-lbl">за всё время</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-lbl">Серия</div>
+                        <div class="stat-val" id="sStreak">12</div>
+                        <div class="stat-lbl">дней подряд</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-lbl">Точность</div>
+                        <div class="stat-val" id="sAccuracy">87%</div>
+                        <div class="stat-lbl">правильных</div>
+                    </div>
+                </div>
+                <div class="chart-area">
+                    <div class="panel-title"><i class="fas fa-chart-bar"></i> Прогресс за неделю</div>
+                    <div class="chart" id="weekChart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ SIDEBAR ══ -->
+        <div class="sidebar">
+            <div class="panel">
+                <div class="panel-title"><i class="fas fa-folder-open"></i> Мои колоды</div>
+                <div id="deckList"></div>
+            </div>
+            <div class="panel">
+                <div class="panel-title"><i class="fas fa-trophy"></i> Достижения</div>
+                <div class="achv">
+                    <div class="achv-icon">🥇</div>
+                    <div><div class="achv-name">Первые шаги</div><div class="achv-desc">Изучите 10 слов</div></div>
+                </div>
+                <div class="achv">
+                    <div class="achv-icon">🔥</div>
+                    <div><div class="achv-name">Стратег</div><div class="achv-desc">7 дней подряд</div></div>
+                </div>
+                <div class="achv">
+                    <div class="achv-icon">🧠</div>
+                    <div><div class="achv-name">Полиглот</div><div class="achv-desc">100 слов изучено</div></div>
+                </div>
+                <div class="achv">
+                    <div class="achv-icon">🌍</div>
+                    <div><div class="achv-name">Путешественник</div><div class="achv-desc">Освойте 3 языка</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ════════════════════════════════════
+//  LANGUAGE CONFIG
+// ════════════════════════════════════
+const CARD_LANGUAGES = [
+    { code: 'en-US', label: 'Английский', flag: '🇺🇸' },
+    { code: 'en-GB', label: 'English UK',  flag: '🇬🇧' },
+    { code: 'es-ES', label: 'Español',     flag: '🇪🇸' },
+    { code: 'de-DE', label: 'Deutsch',     flag: '🇩🇪' },
+    { code: 'fr-FR', label: 'Français',    flag: '🇫🇷' },
+    { code: 'it-IT', label: 'Italiano',    flag: '🇮🇹' },
+    { code: 'pt-PT', label: 'Português',   flag: '🇵🇹' },
+    { code: 'zh-CN', label: '中文',         flag: '🇨🇳' },
+    { code: 'ja-JP', label: '日本語',        flag: '🇯🇵' },
+    { code: 'ko-KR', label: '한국어',        flag: '🇰🇷' },
+    { code: 'ar-SA', label: 'العربية',      flag: '🇸🇦' },
+    { code: 'ru-RU', label: 'Русский',     flag: '🇷🇺' },
+];
+
+const TRANS_LANGUAGES = [
+    { code: 'ru-RU', label: 'Русский',     flag: '🇷🇺' },
+    { code: 'en-US', label: 'English',     flag: '🇺🇸' },
+    { code: 'uk-UA', label: 'Українська',  flag: '🇺🇦' },
+    { code: 'pl-PL', label: 'Polski',      flag: '🇵🇱' },
+    { code: 'de-DE', label: 'Deutsch',     flag: '🇩🇪' },
+    { code: 'fr-FR', label: 'Français',    flag: '🇫🇷' },
+    { code: 'es-ES', label: 'Español',     flag: '🇪🇸' },
+    { code: 'zh-CN', label: '中文',         flag: '🇨🇳' },
+    { code: 'tr-TR', label: 'Türkçe',      flag: '🇹🇷' },
+];
+
+// ════════════════════════════════════
+//  APP STATE
+// ════════════════════════════════════
+const state = {
+    currentDeckIdx: 0,
+    currentCardIdx: 0,
+    cardLang: 'en-US',
+    transLang: 'ru-RU',
+    decks: [
+        {
+            name: "Английский: Основные глаголы",
+            description: "50 самых часто используемых английских глаголов",
+            language: "en-US",
+            words: [
+                { word:"Run",   translation:"Бежать",    example:"I run every morning to stay fit.",       exampleTranslation:"Я бегаю каждое утро, чтобы быть в форме." },
+                { word:"Eat",   translation:"Есть",      example:"We eat dinner at 7 PM.",                 exampleTranslation:"Мы ужинаем в 7 вечера." },
+                { word:"Sleep", translation:"Спать",     example:"I need to sleep for 8 hours.",           exampleTranslation:"Мне нужно спать 8 часов." },
+                { word:"Work",  translation:"Работать",  example:"She works in an office.",                exampleTranslation:"Она работает в офисе." },
+                { word:"Study", translation:"Учить",     example:"He studies French on weekends.",         exampleTranslation:"Он учит французский по выходным." },
+                { word:"Read",  translation:"Читать",    example:"I read a book every month.",             exampleTranslation:"Я читаю книгу каждый месяц." },
+                { word:"Write", translation:"Писать",    example:"They write letters to their friends.",   exampleTranslation:"Они пишут письма своим друзьям." },
+                { word:"Speak", translation:"Говорить",  example:"Can you speak Spanish?",                exampleTranslation:"Вы говорите по-испански?" },
+            ],
+            learned: [true, false, false, false, false, false, false, false],
+            progress: 12.5
+        },
+        {
+            name: "Español: Comida y bebida",
+            description: "Слова по теме еды и напитков на испанском",
+            language: "es-ES",
+            words: [
+                { word:"Manzana", translation:"Яблоко", example:"Me gusta comer una manzana.", exampleTranslation:"Мне нравится есть яблоко." },
+                { word:"Agua",    translation:"Вода",   example:"Necesito beber agua.",        exampleTranslation:"Мне нужно пить воду." },
+                { word:"Pan",     translation:"Хлеб",   example:"El pan está fresco.",         exampleTranslation:"Хлеб свежий." },
+            ],
+            learned: [true, true, false],
+            progress: 66.7
+        },
+        {
+            name: "Deutsch: Grüßen",
+            description: "Основные приветствия на немецком",
+            language: "de-DE",
+            words: [
+                { word:"Hallo",  translation:"Привет",   example:"Hallo, wie geht's?",      exampleTranslation:"Привет, как дела?" },
+                { word:"Danke",  translation:"Спасибо",  example:"Danke für deine Hilfe.",  exampleTranslation:"Спасибо за вашу помощь." },
+                { word:"Bitte",  translation:"Пожалуйста", example:"Bitte, komm herein.",   exampleTranslation:"Пожалуйста, войди." },
+            ],
+            learned: [true, false, false],
+            progress: 33.3
+        },
+    ],
+    stats: { learnedWords: 142, currentStreak: 12, accuracyRate: 87, weeklyProgress: [15,22,18,30,25,28,35] }
+};
+
+// Load from localStorage
+try {
+    const saved = localStorage.getItem('wmState');
+    if (saved) Object.assign(state, JSON.parse(saved));
+} catch(e){}
+
+function save() {
+    try { localStorage.setItem('wmState', JSON.stringify(state)); } catch(e){}
+}
+
+// ════════════════════════════════════
+//  TTS
+// ════════════════════════════════════
+let ttsActive = false;
+
+function speak(text, lang, onEnd) {
+    if (!('speechSynthesis' in window)) { notify('TTS не поддерживается вашим браузером', 'warning'); return; }
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.lang = lang;
+    utt.rate = 0.82;
+    utt.pitch = 1;
+    utt.onend = onEnd || null;
+    window.speechSynthesis.speak(utt);
+    setTTSActive(true);
+    utt.onend = () => { setTTSActive(false); if (onEnd) onEnd(); };
+    utt.onerror = () => setTTSActive(false);
+}
+
+function setTTSActive(on) {
+    ttsActive = on;
+    document.getElementById('ttsIcon').classList.toggle('active', on);
+}
+
+function getCurrentCard() {
+    return state.decks[state.currentDeckIdx].words[state.currentCardIdx];
+}
+
+function getCardLang()  { return state.decks[state.currentDeckIdx].language || state.cardLang; }
+function getTransLang() { return state.transLang; }
+
+// ════════════════════════════════════
+//  LANGUAGE CHIPS
+// ════════════════════════════════════
+function buildLangChips() {
+    const wrap = document.getElementById('langChips');
+    wrap.innerHTML = '';
+    CARD_LANGUAGES.forEach(l => {
+        const b = document.createElement('button');
+        b.className = 'lang-chip' + (state.cardLang === l.code ? ' active' : '');
+        b.innerHTML = `<span class="flag">${l.flag}</span>${l.label}`;
+        b.onclick = () => {
+            state.cardLang = l.code;
+            // also update current deck language
+            state.decks[state.currentDeckIdx].language = l.code;
+            save();
+            buildLangChips();
+            updateTTSBar();
+        };
+        wrap.appendChild(b);
+    });
+}
+
+function buildTransChips() {
+    const wrap = document.getElementById('transChips');
+    wrap.innerHTML = '';
+    TRANS_LANGUAGES.forEach(l => {
+        const b = document.createElement('button');
+        b.className = 'trans-chip' + (state.transLang === l.code ? ' active' : '');
+        b.innerHTML = `<span class="flag">${l.flag}</span>${l.label}`;
+        b.onclick = () => {
+            state.transLang = l.code;
+            save();
+            buildTransChips();
+            updateTTSBar();
+            updateBackLangTag();
+        };
+        wrap.appendChild(b);
+    });
+}
+
+function updateTTSBar() {
+    const cl = CARD_LANGUAGES.find(l => l.code === getCardLang());
+    const tl = TRANS_LANGUAGES.find(l => l.code === getTransLang());
+    document.getElementById('ttsLang1').textContent = cl ? `${cl.flag} ${cl.label}` : getCardLang();
+    document.getElementById('ttsLang2').textContent = tl ? `${tl.flag} ${tl.label}` : getTransLang();
+}
+
+function updateBackLangTag() {
+    const tl = TRANS_LANGUAGES.find(l => l.code === getTransLang());
+    document.getElementById('backLangTag').textContent = tl ? `${tl.flag} ${tl.label.toUpperCase()}` : getTransLang();
+}
+
+// ════════════════════════════════════
+//  CARD RENDERING
+// ════════════════════════════════════
+function showCard() {
+    const deck = state.decks[state.currentDeckIdx];
+    const card = deck.words[state.currentCardIdx];
+
+    document.getElementById('wFront').textContent = card.word;
+    document.getElementById('wPhonetic').textContent = '';
+    document.getElementById('wExample').textContent = card.example || '';
+    document.getElementById('wBack').textContent = card.translation;
+    document.getElementById('wExampleBack').textContent = card.exampleTranslation || '';
+
+    document.getElementById('deckTitle').textContent = deck.name;
+    document.getElementById('cardCounter').textContent = `Карточка ${state.currentCardIdx + 1} из ${deck.words.length}`;
+
+    const fc = document.getElementById('flashcard');
+    fc.classList.remove('flipped');
+
+    updateMarkBtn();
+    updateProgress();
+    updateBackLangTag();
+    updateTTSBar();
+
+    // sync lang chips
+    state.cardLang = deck.language || 'en-US';
+    buildLangChips();
+}
+
+function updateProgress() {
+    const deck = state.decks[state.currentDeckIdx];
+    const pct = Math.round(deck.progress);
+    document.getElementById('progPct').textContent = pct + '%';
+    document.getElementById('progFill').style.width = pct + '%';
+}
+
+function updateMarkBtn() {
+    const deck = state.decks[state.currentDeckIdx];
+    const known = deck.learned[state.currentCardIdx];
+    const btn = document.getElementById('btnKnow');
+    if (known) {
+        btn.innerHTML = '<i class="fas fa-times-circle"></i> Не знаю';
+        btn.className = 'btn btn-outline';
+    } else {
+        btn.innerHTML = '<i class="fas fa-check-circle"></i> Знаю';
+        btn.className = 'btn btn-jade';
+    }
+}
+
+function flip() {
+    document.getElementById('flashcard').classList.toggle('flipped');
+}
+
+function nextCard() {
+    const deck = state.decks[state.currentDeckIdx];
+    state.currentCardIdx = (state.currentCardIdx + 1) % deck.words.length;
+    if (state.currentCardIdx === 0) notify('Колода завершена! Начинаем сначала 🎉');
+    showCard(); save();
+}
+
+function prevCard() {
+    const deck = state.decks[state.currentDeckIdx];
+    state.currentCardIdx = (state.currentCardIdx - 1 + deck.words.length) % deck.words.length;
+    showCard(); save();
+}
+
+function markKnown() {
+    const deck = state.decks[state.currentDeckIdx];
+    deck.learned[state.currentCardIdx] = !deck.learned[state.currentCardIdx];
+    const n = deck.learned.filter(Boolean).length;
+    deck.progress = Math.round((n / deck.words.length) * 100);
+    updateMarkBtn(); updateProgress();
+    updateStats(); save();
+    notify(deck.learned[state.currentCardIdx] ? 'Отмечено как изученное ✓' : 'Помечено для повторения');
+}
+
+// ════════════════════════════════════
+//  DECK LIST
+// ════════════════════════════════════
+function renderDecks() {
+    const wrap = document.getElementById('deckList');
+    wrap.innerHTML = '';
+    state.decks.forEach((d, i) => {
+        const div = document.createElement('div');
+        div.className = 'deck-item' + (i === state.currentDeckIdx ? ' active' : '');
+        div.innerHTML = `<div class="deck-item-name">${d.name}</div><div class="deck-item-meta">${d.words.length} слов · ${Math.round(d.progress)}% изучено</div>`;
+        div.onclick = () => {
+            state.currentDeckIdx = i; state.currentCardIdx = 0;
+            state.cardLang = d.language || 'en-US';
+            showCard(); renderDecks(); showSection('study'); save();
+        };
+        wrap.appendChild(div);
+    });
+}
+
+// ════════════════════════════════════
+//  STATS
+// ════════════════════════════════════
+function updateStats() {
+    let total = 0;
+    state.decks.forEach(d => { total += d.learned.filter(Boolean).length; });
+    state.stats.learnedWords = total;
+    document.getElementById('sLearned').textContent = total;
+    document.getElementById('sStreak').textContent = state.stats.currentStreak;
+    document.getElementById('sAccuracy').textContent = state.stats.accuracyRate + '%';
+}
+
+function renderWeekChart() {
+    const wrap = document.getElementById('weekChart');
+    wrap.innerHTML = '';
+    const days = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+    const max = Math.max(...state.stats.weeklyProgress, 1);
+    state.stats.weeklyProgress.forEach((v, i) => {
+        const col = document.createElement('div');
+        col.className = 'chart-col';
+        col.innerHTML = `
+            <div class="chart-num">${v}</div>
+            <div class="chart-bar-wrap"><div class="chart-bar" style="height:${(v/max*100)}%"></div></div>
+            <div class="chart-day">${days[i]}</div>
+        `;
+        wrap.appendChild(col);
+    });
+}
+
+// ════════════════════════════════════
+//  CREATE DECK FORM
+// ════════════════════════════════════
+function buildLangSelect() {
+    const sel = document.getElementById('newDeckLang');
+    sel.innerHTML = CARD_LANGUAGES.map(l => `<option value="${l.code}">${l.flag} ${l.label}</option>`).join('');
+}
+
+function addPair(w='', t='') {
+    const wrap = document.getElementById('wordPairsWrap');
+    const d = document.createElement('div');
+    d.className = 'word-pair';
+    d.innerHTML = `
+        <input class="form-input wi" placeholder="Слово" value="${w}" required>
+        <input class="form-input ti" placeholder="Перевод" value="${t}" required>
+        <button type="button" class="rm-pair" onclick="this.closest('.word-pair').remove()"><i class="fas fa-times"></i></button>
+    `;
+    wrap.appendChild(d);
+}
+
+document.getElementById('deckForm').onsubmit = e => {
+    e.preventDefault();
+    const name = document.getElementById('deckName').value.trim();
+    const desc = document.getElementById('deckDesc').value.trim();
+    const lang = document.getElementById('newDeckLang').value;
+    const wis  = [...document.querySelectorAll('.wi')];
+    const tis  = [...document.querySelectorAll('.ti')];
+    const words = wis.map((wi, i) => {
+        const w = wi.value.trim(), t = tis[i].value.trim();
+        return w && t ? { word:w, translation:t, example:'', exampleTranslation:'' } : null;
+    }).filter(Boolean);
+    if (!words.length) { notify('Добавьте хотя бы одну пару слов', 'warning'); return; }
+    state.decks.push({ name, description:desc, language:lang, words, learned:new Array(words.length).fill(false), progress:0 });
+    state.currentDeckIdx = state.decks.length - 1; state.currentCardIdx = 0;
+    state.cardLang = lang;
+    save(); renderDecks(); showCard(); showSection('study');
+    notify(`Колода "${name}" создана! 🎉`);
+    e.target.reset();
+    document.getElementById('wordPairsWrap').innerHTML = '';
+    addPair(); addPair();
+};
+
+// ════════════════════════════════════
+//  NOTIFICATION
+// ════════════════════════════════════
+let notifTimer;
+function notify(msg, type='success') {
+    const el = document.getElementById('notif');
+    const ico = el.querySelector('.notif-icon');
+    document.getElementById('notif-msg').textContent = msg;
+    el.className = type;
+    el.classList.add('show');
+    ico.className = `fas ${type==='success'?'fa-check-circle':'fa-exclamation-triangle'} notif-icon`;
+    clearTimeout(notifTimer);
+    notifTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+// ════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════
+function showSection(s) {
+    ['study','deck','stats'].forEach(x => {
+        document.getElementById('sec'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('active', x===s);
+        document.getElementById('btn'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('active', x===s);
+    });
+    if (s==='stats') { updateStats(); renderWeekChart(); }
+}
+
+// ════════════════════════════════════
+//  AUDIO BUTTON EFFECTS
+// ════════════════════════════════════
+function animateAudioBtn(btn) {
+    btn.classList.add('speaking');
+    setTimeout(() => btn.classList.remove('speaking'), 2200);
+}
+
+// ════════════════════════════════════
+//  EVENT LISTENERS
+// ════════════════════════════════════
+document.getElementById('btnStudy').onclick = () => showSection('study');
+document.getElementById('btnDeck').onclick  = () => showSection('deck');
+document.getElementById('btnStats').onclick = () => showSection('stats');
+
+document.getElementById('flashcard').onclick = flip;
+document.getElementById('btnNext').onclick   = nextCard;
+document.getElementById('btnPrev').onclick   = prevCard;
+document.getElementById('btnKnow').onclick   = markKnown;
+
+document.getElementById('btnAudioWord').onclick = e => {
+    e.stopPropagation();
+    animateAudioBtn(e.currentTarget);
+    const card = getCurrentCard();
+    speak(card.word, getCardLang());
+};
+document.getElementById('btnAudioExample').onclick = e => {
+    e.stopPropagation();
+    animateAudioBtn(e.currentTarget);
+    const card = getCurrentCard();
+    speak(card.example || card.word, getCardLang());
+};
+document.getElementById('btnAudioBoth').onclick = e => {
+    e.stopPropagation();
+    animateAudioBtn(e.currentTarget);
+    const card = getCurrentCard();
+    speak(card.word, getCardLang(), () => {
+        setTimeout(() => speak(card.translation, getTransLang()), 600);
+    });
+};
+document.getElementById('btnAudioTrans').onclick = e => {
+    e.stopPropagation();
+    animateAudioBtn(e.currentTarget);
+    const card = getCurrentCard();
+    speak(card.translation, getTransLang());
+};
+document.getElementById('btnAudioTransEx').onclick = e => {
+    e.stopPropagation();
+    animateAudioBtn(e.currentTarget);
+    const card = getCurrentCard();
+    speak(card.exampleTranslation || card.translation, getTransLang());
+};
+
+document.getElementById('btnAddPair').onclick = () => addPair();
+
+// Keyboard
+document.addEventListener('keydown', e => {
+    if (document.getElementById('secStudy').classList.contains('active')) {
+        if (e.key === 'ArrowRight') nextCard();
+        if (e.key === 'ArrowLeft')  prevCard();
+        if (e.key === ' ') { e.preventDefault(); flip(); }
+        if (e.key === 'Enter') markKnown();
+        if (e.key === 'p' || e.key === 'P') {
+            const card = getCurrentCard();
+            speak(card.word, getCardLang());
+        }
+        if (e.key === 't' || e.key === 'T') {
+            const card = getCurrentCard();
+            speak(card.translation, getTransLang());
+        }
+    }
+});
+
+// ════════════════════════════════════
+//  INIT
+// ════════════════════════════════════
+buildLangChips();
+buildTransChips();
+buildLangSelect();
+addPair(); addPair();
+renderDecks();
+showCard();
+updateStats();
+renderWeekChart();
+
+// pulse animation every 9s
+setInterval(() => {
+    if (document.getElementById('secStudy').classList.contains('active')) {
+        const fc = document.getElementById('flashcard');
+        fc.style.transform = fc.classList.contains('flipped') ? 'rotateY(180deg) scale(1.015)' : 'scale(1.015)';
+        setTimeout(() => {
+            fc.style.transform = fc.classList.contains('flipped') ? 'rotateY(180deg)' : '';
+        }, 800);
+    }
+}, 9000);
+</script>
+</body>
+</html>
